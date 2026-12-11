@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{CANON}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{SITE}}","url":"{{CANON}}"}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="in navbar"><a class="logo" href="/">{{SITE}}</a><nav class="nav"><a href="/">Home</a><a href="/resize-image-pixel">Resize</a><a href="/compressor">Compress</a><a href="/image-converter">Convert</a><a href="/crop-image">Crop</a><a href="/image-to-pdf">PDF</a><a href="/video-audio-tools">Video &amp; Audio</a></nav></div></header>
+
+<div class="hero">
+  <h1>{{H1}}</h1>
+  <p>{{LEAD}}</p>
+  <div class="search"><input type="search" id="q" placeholder="Search {{COUNT}} tools, e.g. passport, 50KB, PDF, circle" aria-label="Search tools" autocomplete="off"></div>
+  <div class="chips"><span>✔ 100% free</span><span>✔ No upload, private</span><span>✔ No sign-up</span><span>✔ Works on phone</span></div>
+</div>
+
+<main class="wrap">
+  <p id="none" style="display:none;text-align:center;color:var(--mute)">No tool found. Try another word.</p>
+  {{POPULAR}}
+  {{GROUPS}}
+  {{EXTRA}}
+</main>
+
+<footer><a href="/image-tools">All image tools</a> &middot; <a href="/about">About</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a> &middot; <a href="/copyright">Copyright / DMCA</a> &middot; <a href="/contact">Contact</a></footer>
+<script>
+const q=document.getElementById("q"),items=[...document.querySelectorAll("[data-t]")],grps=[...document.querySelectorAll(".grp")];
+q.addEventListener("input",()=>{
+  const v=q.value.trim().toLowerCase();let any=false;
+  items.forEach(a=>{const show=!v||a.dataset.t.includes(v);(a.closest("li")||a).style.display=show?"":"none"});
+  const pop=document.getElementById("pop");if(pop)pop.style.display=v?"none":"";
+  grps.forEach(g=>{if(g.id==="pop")return;const vis=[...g.querySelectorAll("[data-t]")].some(a=>(a.closest("li")||a).style.display!=="none");g.style.display=vis?"":"none";if(vis)any=true});
+  document.getElementById("none").style.display=v&&!any?"block":"none";
+});
+</script>
+</body>
+</html>

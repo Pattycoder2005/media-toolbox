@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{CANON}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="in navbar"><a class="logo" href="/">{{SITE}}</a><nav class="nav"><a href="/">Home</a><a href="/resize-image-pixel">Resize</a><a href="/compressor">Compress</a><a href="/image-converter">Convert</a><a href="/crop-image">Crop</a><a href="/image-to-pdf">PDF</a><a href="/video-audio-tools">Video &amp; Audio</a></nav></div></header>
+<div class="hero"><h1>{{H1}}</h1><p>{{DESC}} Runs in your browser. Your image is never uploaded.</p></div>
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/image-tools">Image tools</a> &rsaquo; <span>{{H1}}</span></nav>
+<div class="box"><div class="pane">
+  <label class="f" for="file" style="margin-top:0">Choose your image</label>
+  <input type="file" id="file" accept="image/*">
+  <p class="hint" id="src"></p>
+  <div id="ctl"></div>
+  <button class="btn" id="run">Apply</button>
+  <div id="msg" role="alert"></div>
+  <div id="out"><img id="prev" alt="Result"><p class="m" id="info" style="color:var(--mute)"></p><a class="btn dl" id="dl">Download</a></div>
+</div></div>
+<div class="sec"><h3>More image tools</h3><div class="grid">{{RELATED}}</div><p style="margin-top:18px"><a class="btn dl" href="/">&larr; Back to home</a> <a class="btn dl alt" href="/image-tools">All image tools</a></p></div>
+<footer><a href="/">Home</a> &middot; <a href="/image-tools">Image tools</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a> &middot; <a href="/contact">Contact</a></footer>
+<script>
+const C={{CONFIG}},P=C.params||{},T=C.tool,$=id=>document.getElementById(id);
+let imgs=[],cur=null,name="image",oldUrl=null;
+const num=(id,l,v,ph="")=>`<label class="f" for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v??""}" placeholder="${ph}">`;
+const sel=(id,l,o,v)=>`<label class="f" for="${id}">${l}</label><select id="${id}">${o.map(([a,b])=>`<option value="${a}"${a==v?" selected":""}>${b}</option>`).join("")}</select>`;
+const chk=(id,l,v)=>`<label style="display:block;margin-top:12px"><input type="checkbox" id="${id}"${v?" checked":""}> ${l}</label>`;
+const rng=(id,l,a,b,v)=>`<label class="f" for="${id}">${l}: <b id="${id}v">${v}</b></label><input type="range" id="${id}" min="${a}" max="${b}" value="${v}" oninput="$('${id}v').textContent=this.value" style="width:100%">`;
+const col=(id,l,v)=>`<label class="f" for="${id}">${l}</label><input type="color" id="${id}" value="${v}">`;
+const fmt=d=>sel("fmt","Save as",[["jpeg","JPG"],["png","PNG"],["webp","WebP"]],P.fmt||d);
+const ASP=["1:1","4:3","3:4","16:9","9:16","3:2","2:3"].map(a=>[a,a]);
+const CTL={
+ resize:()=>`<div class="two">${num("w","Width",P.w)}${num("h","Height (empty = keep ratio)",P.h)}</div><div class="two">${sel("unit","Unit",[["px","Pixels"],["cm","cm"],["mm","mm"],["in","Inches"]],P.unit||"px")}${num("dpi","DPI (for cm, mm, inches)",P.dpi||300)}</div>${sel("fit","How to fit",[["stretch","Stretch to size"],["contain","Fit inside, keep ratio"],["cover","Fill and crop"]],P.fit||"stretch")}${col("bg","Background colour","#ffffff")}${fmt("jpeg")}${rng("q","Quality",30,100,92)}`,
+ compress:()=>`${num("kb","Target size in KB (optional)",P.kb,"e.g. 50")}${rng("q","Quality (used when no target is set)",20,100,75)}<p class="hint">Output is a JPG.</p>`,
+ convert:()=>`${fmt("jpeg")}${rng("q","Quality",30,100,92)}`,
+ crop:()=>`${sel("aspect","Shape",ASP.concat([["circle","Circle"],["round","Rounded corners"]]),P.aspect||"1:1")}${num("rad","Corner radius % (rounded corners)",15)}${fmt("jpeg")}<p class="hint">Cropping is from the centre. Circle and rounded corners are saved as PNG.</p>`,
+ rotate:()=>`${sel("angle","Rotate",[[0,"No rotation"],[90,"90° right"],[180,"180°"],[270,"90° left"]],P.angle??90)}${chk("fh","Flip horizontally",P.fh)}${chk("fv","Flip vertically",P.fv)}${fmt("jpeg")}`,
+ effects:()=>`${sel("filter","Effect",[["grayscale","Grayscale"],["bw","Black and white"],["blur","Blur"],["pixelate","Pixelate"],["contrast","Contrast"],["brightness","Brightness"],["sepia","Sepia"]],P.filter||"grayscale")}${rng("amt","Strength",0,100,P.amt??50)}${fmt("jpeg")}`,
+ border:()=>`${num("bw","Border width (pixels)",20)}${col("col","Border colour",P.col||"#000000")}${fmt("jpeg")}`,
+ text:()=>`<label class="f" for="txt">Text</label><input type="text" id="txt" value="${P.text||""}">${rng("size","Text size (% of image width)",2,25,6)}${col("tc","Text colour","#ffffff")}${rng("op","Opacity %",10,100,P.op||100)}${sel("pos","Position",[["c","Centre"],["br","Bottom right"],["tl","Top left"],["tile","Repeated across the image"]],P.pos||"br")}${fmt("jpeg")}`,
+ pdf:()=>`${rng("q","Image quality",30,100,85)}<p class="hint">Choose several images above to put them on separate pages.</p>`
+};
+const cv=(w,h)=>{if(!(w>=1&&h>=1)||w*h>1e8)throw new Error("That size is not possible. Try a smaller size.");const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+const mime=()=>({jpeg:"image/jpeg",png:"image/png",webp:"image/webp"})[($("fmt")||{}).value||"jpeg"];
+const enc=(c,m,q)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error("Your browser could not create that file.")),m,q));
+const base=(c,m,bg="#ffffff")=>{const x=c.getContext("2d");if(m==="image/jpeg"){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}return x};
+const qv=()=>($("q")?+$("q").value:92)/100, n=id=>parseFloat($(id).value)||0;
+const iw=()=>cur.naturalWidth, ih=()=>cur.naturalHeight;
+const RUN={
+ async resize(){const u=$("unit").value,d=n("dpi")||300,px=v=>u==="px"?v:u==="cm"?v*d/2.54:u==="mm"?v*d/25.4:v*d;
+  let W=Math.round(px(n("w"))),H=Math.round(px(n("h")));
+  if(!W&&!H)throw new Error("Enter a width or a height.");
+  if(!H)H=Math.round(W*ih()/iw());if(!W)W=Math.round(H*iw()/ih());
+  const m=mime(),c=cv(W,H),x=base(c,m,$("bg").value),f=$("fit").value;
+  if(f==="stretch")x.drawImage(cur,0,0,W,H);
+  else{const s=(f==="cover"?Math.max:Math.min)(W/iw(),H/ih()),w=iw()*s,h=ih()*s;x.drawImage(cur,(W-w)/2,(H-h)/2,w,h)}
+  return enc(c,m,qv())},
+ async compress(){const kb=n("kb"),m="image/jpeg";let s=1;
+  for(let i=0;i<8;i++){const c=cv(Math.round(iw()*s),Math.round(ih()*s));base(c,m).drawImage(cur,0,0,c.width,c.height);
+   if(!kb)return enc(c,m,qv());
+   let lo=.05,hi=.95,best=null;for(let j=0;j<7;j++){const q=(lo+hi)/2,b=await enc(c,m,q);if(b.size<=kb*1024){best=b;lo=q}else hi=q}
+   if(best)return best;s*=.85}
+  throw new Error("Could not reach that size. Try a larger target.")},
+ async convert(){const m=mime(),c=cv(iw(),ih());base(c,m).drawImage(cur,0,0);return enc(c,m,qv())},
+ async crop(){const a=$("aspect").value,W=iw(),H=ih();let w=W,h=H;
+  if(a.includes(":")){const[p,q]=a.split(":"),r=p/q;h=Math.round(W/r);if(h>H){h=H;w=Math.round(H*r)}}
+  else if(a==="circle"){w=h=Math.min(W,H)}
+  const c=cv(w,h),x=c.getContext("2d"),png=a==="circle"||a==="round",m=png?"image/png":mime();
+  if(!png)base(c,m);
+  if(a==="circle"){x.beginPath();x.arc(w/2,h/2,w/2,0,7);x.clip()}
+  if(a==="round"){x.beginPath();x.roundRect(0,0,w,h,Math.min(w,h)*Math.min(50,n("rad"))/100);x.clip()}
+  x.drawImage(cur,(W-w)/2,(H-h)/2,w,h,0,0,w,h);return enc(c,m,.92)},
+ async rotate(){const k=+$("angle").value,W=iw(),H=ih(),sw=k%180?H:W,sh=k%180?W:H,m=mime(),c=cv(sw,sh),x=base(c,m);
+  x.translate(sw/2,sh/2);x.rotate(k*Math.PI/180);x.scale($("fh").checked?-1:1,$("fv").checked?-1:1);x.drawImage(cur,-W/2,-H/2);return enc(c,m,.92)},
+ async effects(){if(!("filter" in CanvasRenderingContext2D.prototype))throw new Error("This effect is not supported by your browser. Try Chrome, Edge or Firefox.");
+  const f=$("filter").value,a=+$("amt").value,W=iw(),H=ih(),m=mime(),c=cv(W,H),x=base(c,m);
+  if(f==="pixelate"){const s=Math.max(2,Math.round(Math.min(W,H)*a/100*.08)),t=cv(Math.ceil(W/s),Math.ceil(H/s));t.getContext("2d").drawImage(cur,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,t.width,t.height,0,0,W,H)}
+  else{x.filter={grayscale:`grayscale(${a}%)`,bw:`grayscale(100%) contrast(${100+a*4}%)`,blur:`blur(${a/100*Math.min(W,H)*.03}px)`,contrast:`contrast(${50+a*1.5}%)`,brightness:`brightness(${50+a}%)`,sepia:`sepia(${a}%)`}[f];x.drawImage(cur,0,0)}
+  return enc(c,m,.92)},
+ async border(){const b=Math.max(0,n("bw")),m=mime(),c=cv(iw()+2*b,ih()+2*b),x=c.getContext("2d");x.fillStyle=$("col").value;x.fillRect(0,0,c.width,c.height);x.drawImage(cur,b,b);return enc(c,m,.92)},
+ async text(){const t=$("txt").value;if(!t)throw new Error("Type some text first.");const W=iw(),H=ih(),m=mime(),c=cv(W,H),x=base(c,m);x.drawImage(cur,0,0);
+  const fs=Math.max(8,W*n("size")/100);x.font=`bold ${fs}px sans-serif`;x.fillStyle=$("tc").value;x.globalAlpha=n("op")/100;x.textBaseline="middle";const p=$("pos").value,tw=x.measureText(t).width;
+  if(p==="tile"){x.translate(W/2,H/2);x.rotate(-.5);for(let y=-H;y<H;y+=fs*3)for(let u=-W;u<W;u+=tw+fs*2)x.fillText(t,u,y)}
+  else if(p==="c"){x.textAlign="center";x.fillText(t,W/2,H/2)}
+  else if(p==="br"){x.textAlign="right";x.fillText(t,W-fs/2,H-fs)}
+  else{x.textAlign="left";x.fillText(t,fs/2,fs)}
+  return enc(c,m,.92)},
+ async pdf(){const te=new TextEncoder(),parts=[],xr=[];let off=0;const push=b=>{parts.push(b);off+=b.length},S=s=>te.encode(s),N=imgs.length;
+  const obj=(id,head,data)=>{xr[id]=off;push(S(`${id} 0 obj\n${head}`));if(data){push(data);push(S("\nendstream"))}push(S("\nendobj\n"))};
+  push(S("%PDF-1.4\n"));obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,`<< /Type /Pages /Count ${N} /Kids [${imgs.map((_,i)=>`${3+3*i} 0 R`).join(" ")}] >>`);
+  for(let i=0;i<N;i++){const im=imgs[i],c=cv(im.naturalWidth,im.naturalHeight);base(c,"image/jpeg").drawImage(im,0,0);
+   const d=new Uint8Array(await(await enc(c,"image/jpeg",qv())).arrayBuffer()),w=(c.width*.75).toFixed(2),h=(c.height*.75).toFixed(2),cs=`q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+   obj(3+3*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${5+3*i} 0 R >> >> /Contents ${4+3*i} 0 R >>`);
+   obj(4+3*i,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+   obj(5+3*i,`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${d.length} >>\nstream\n`,d)}
+  const total=3+3*N,xo=off;let t=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)t+=String(xr[i]).padStart(10,"0")+" 00000 n \n";
+  push(S(t+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`));return new Blob(parts,{type:"application/pdf"})}
+};
+const msg=(t,ok)=>{$("msg").textContent=t;$("msg").className=ok?"ok":""};
+const load=f=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error("Could not open "+f.name+". Use JPG, PNG, WebP, GIF or AVIF."));i.src=URL.createObjectURL(f)});
+$("ctl").innerHTML=CTL[T]();$("file").multiple=T==="pdf";
+$("file").onchange=async e=>{msg("");imgs=[];$("out").style.display="none";
+ try{for(const f of e.target.files)imgs.push(await load(f))}catch(x){msg(x.message);return}
+ cur=imgs[0];if(!cur)return;name=(e.target.files[0].name.replace(/\.[^.]+$/,"")||"image").replace(/[^\w\- ]+/g,"").slice(0,50)||"image";
+ $("src").textContent=imgs.length>1?imgs.length+" images selected":`${cur.naturalWidth} × ${cur.naturalHeight} px · ${Math.round(e.target.files[0].size/1024)} KB`};
+$("run").onclick=async()=>{msg("");if(!cur){msg("Choose an image first.");return}
+ const b=$("run");b.disabled=true;b.textContent="Working…";
+ try{const blob=await RUN[T]();if(oldUrl)URL.revokeObjectURL(oldUrl);oldUrl=URL.createObjectURL(blob);
+  const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"})[blob.type]||"bin",pdf=ext==="pdf";
+  $("prev").style.display=pdf?"none":"inline-block";if(!pdf)$("prev").src=oldUrl;
+  $("info").textContent=`${ext.toUpperCase()} · ${blob.size>1e6?(blob.size/1e6).toFixed(2)+" MB":Math.max(1,Math.round(blob.size/1024))+" KB"}`;
+  $("dl").href=oldUrl;$("dl").download=`${name}-${T}.${ext}`;$("out").style.display="block"}
+ catch(x){msg(x.message||"Something went wrong.")}
+ b.disabled=false;b.textContent="Apply"};
+</script>
+</body>
+</html>

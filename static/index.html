@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{CANON}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{CANON}}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE}}","url":"{{CANON}}","description":"{{DESC}}","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="in navbar"><a class="logo" href="/">{{SITE}}</a><nav class="nav"><a href="/">Home</a><a href="/resize-image-pixel">Resize</a><a href="/compressor">Compress</a><a href="/image-converter">Convert</a><a href="/crop-image">Crop</a><a href="/image-to-pdf">PDF</a><a href="/video-audio-tools">Video &amp; Audio</a></nav></div></header>
+
+<div class="hero">
+  <h1>{{H1}}</h1>
+  <p>Work with your own audio and video files, or save open-licence media. Free, no sign-up.</p>
+</div>
+
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span>Video and audio tools</span></nav>
+<div class="box">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="pane">
+    <h2 id="ptitle"></h2>
+    <p class="lead" id="plead"></p>
+
+    <label class="own"><input type="checkbox" id="ok">
+      <span>I own this content, or it is public domain or openly licensed, or I have permission to use it. I accept the <a href="/terms" target="_blank">terms of use</a>.</span></label>
+
+    <!-- convert -->
+    <section data-tab="convert">
+      <label class="f" for="f1">Your file (video or audio, up to <span class="mb"></span> MB)</label>
+      <input type="file" id="f1" accept="video/*,audio/*,.mkv,.flac,.opus">
+      <label class="f" for="o1">Convert to</label>
+      <select id="o1">
+        <option value="audio|mp3|192">MP3 audio – 192 kbps</option>
+        <option value="audio|mp3|320">MP3 audio – 320 kbps</option>
+        <option value="audio|mp3|128">MP3 audio – 128 kbps</option>
+        <option value="audio|m4a|192">M4A audio</option>
+        <option value="audio|wav|0">WAV audio</option>
+        <option value="mp4||">MP4 video</option>
+      </select>
+      <button class="btn" data-run="convert">Convert</button>
+    </section>
+
+    <!-- compress -->
+    <section data-tab="compress">
+      <label class="f" for="f2">Your video file (up to <span class="mb"></span> MB)</label>
+      <input type="file" id="f2" accept="video/*,.mkv">
+      <label class="f" for="o2">Compression</label>
+      <select id="o2">
+        <option value="light">Light – best quality</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="strong">Strong – smallest file</option>
+      </select>
+      <p class="hint">Output is an MP4 no wider than 1280 pixels.</p>
+      <button class="btn" data-run="compress">Compress</button>
+    </section>
+
+    <!-- trim -->
+    <section data-tab="trim">
+      <label class="f" for="f3">Your video file (up to <span class="mb"></span> MB)</label>
+      <input type="file" id="f3" accept="video/*,.mkv">
+      <div class="two">
+        <div><label class="f" for="t1">Start</label><input type="text" id="t1" placeholder="0:00" value="0:00"></div>
+        <div><label class="f" for="t2">End</label><input type="text" id="t2" placeholder="1:30"></div>
+      </div>
+      <p class="hint">Use seconds (90) or minutes:seconds (1:30).</p>
+      <button class="btn" data-run="trim">Trim video</button>
+    </section>
+
+    <!-- open download -->
+    <section data-tab="download">
+      <label class="f" for="u">Link from archive.org or Wikimedia Commons</label>
+      <div class="row">
+        <input type="url" id="u" placeholder="https://archive.org/details/..." autocomplete="off">
+        <button class="btn" id="search">Search</button>
+      </div>
+      <p class="hint">Examples: <code>https://archive.org/details/ITEM-NAME</code> or
+        <code>https://commons.wikimedia.org/wiki/File:Example.webm</code></p>
+      <div id="result">
+        <p class="t" id="rt"></p><p class="m" id="rm"></p>
+        <p class="m" id="rl"></p>
+        <label id="audioRow" style="display:none;margin-top:10px"><input type="checkbox" id="aud"> Audio only (MP3)</label>
+        <button class="btn" id="getit">Download</button>
+      </div>
+    </section>
+
+    <div id="msg" role="alert"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>Questions</h3>
+  <details><summary>Can I download YouTube or Instagram videos here?</summary><p>No. Those services do not allow downloads, so this site does not offer them. You can use the tools on your own files, and download from archive.org and Wikimedia Commons.</p></details>
+  <details><summary>What happens to my files?</summary><p>Your upload is deleted as soon as it has been processed. The result is removed after you download it, or automatically within about 15 minutes.</p></details>
+  <details><summary>How do I know I can use a download?</summary><p>Check the licence shown for the item and on its source page. Public-domain items are free to use. Creative Commons items usually require credit to the author.</p></details>
+  <details><summary>Where is the file saved?</summary><p>Your browser saves it to its normal Downloads folder.</p></details>
+</div>
+
+<footer>
+  <a href="/">Home</a> &middot; <a href="/image-tools">Image tools</a> &middot; <a href="/about">About</a> &middot; <a href="/terms">Terms of use</a> &middot; <a href="/privacy">Privacy policy</a> &middot;
+  <a href="/copyright">Copyright / DMCA</a> &middot; <a href="/contact">Contact</a>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const MAX_MB=100;
+document.querySelectorAll(".mb").forEach(e=>e.textContent=MAX_MB);
+const TABS=[
+ {id:"convert",name:"Convert",slug:"mp4-to-mp3-converter",title:"MP4 to MP3 converter",lead:"Convert your own video or audio file to MP3, M4A, WAV or MP4."},
+ {id:"compress",name:"Compress video",slug:"video-compressor",title:"Video compressor",lead:"Make your own video file smaller."},
+ {id:"trim",name:"Trim video",slug:"video-trimmer",title:"Video trimmer",lead:"Keep only the part of your video that you need."},
+ {id:"download",name:"Open-licence download",slug:"open-license-video-downloader",title:"Open-licence video downloader",lead:"Save public-domain and openly licensed media from archive.org and Wikimedia Commons."}
+];
+let tab=TABS.find(t=>t.id==="{{TAB}}")||TABS[0];
+function show(){
+  $("tabs").innerHTML="";
+  TABS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="tab";b.setAttribute("role","tab");b.textContent=t.name;
+    b.setAttribute("aria-selected",t===tab);
+    b.onclick=()=>{tab=t;msg("");show();try{history.replaceState(null,"","/"+t.slug);document.title=t.title+" – Free Online"}catch(e){}};
+    $("tabs").appendChild(b);
+  });
+  $("ptitle").textContent=tab.title;$("plead").textContent=tab.lead;
+  document.querySelectorAll("section[data-tab]").forEach(s=>s.style.display=s.dataset.tab===tab.id?"block":"none");
+}
+function msg(t,ok){const m=$("msg");m.textContent=t;m.className=ok?"ok":""}
+function needOk(){if(!$("ok").checked){msg("Please tick the box to confirm you have the right to use this content.");return false}return true}
+
+async function send(url,opts){
+  const r=await fetch(url,opts);let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(d.error||"Something went wrong. Please try again.");return d;
+}
+
+// upload tools
+document.querySelectorAll("[data-run]").forEach(btn=>btn.onclick=async()=>{
+  msg("");if(!needOk())return;
+  const kind=btn.dataset.run, fileEl=$({convert:"f1",compress:"f2",trim:"f3"}[kind]);
+  const file=fileEl.files[0];
+  if(!file){msg("Choose a file first.");return}
+  if(file.size>MAX_MB*1024*1024){msg("That file is larger than "+MAX_MB+" MB.");return}
+  const fd=new FormData();fd.append("file",file);fd.append("confirm","yes");
+  if(kind==="convert"){
+    const [a,f,q]=$("o1").value.split("|");fd.append("action",a);
+    if(a==="audio"){fd.append("audio_format",f);fd.append("audio_quality",q)}
+  }else if(kind==="compress"){fd.append("action","compress");fd.append("level",$("o2").value)}
+  else{fd.append("action","trim");fd.append("start",$("t1").value);fd.append("end",$("t2").value)}
+  const label=btn.textContent;btn.disabled=true;btn.textContent="Working…";
+  msg("Uploading and processing. This can take a minute for large files.",true);
+  try{const d=await send("/api/process",{method:"POST",body:fd});msg("Done. Your download is starting.",true);location.href="/api/file/"+d.job}
+  catch(e){msg(e.message)}
+  btn.disabled=false;btn.textContent=label;
+});
+
+// open-licence download
+let found=null;
+$("search").onclick=async()=>{
+  msg("");$("result").style.display="none";found=null;
+  const url=$("u").value.trim();if(!url){msg("Paste a link first.");return}
+  const b=$("search");b.disabled=true;b.textContent="Searching…";
+  try{
+    found=await send("/api/open/info",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+    $("rt").textContent=found.title||"Untitled";
+    $("rm").textContent=found.author?"By "+found.author:"";
+    $("rl").textContent="Licence: "+(found.license||"not provided. Check the source page before you reuse it.");
+    $("audioRow").style.display=found.can_audio?"block":"none";$("aud").checked=false;
+    $("result").style.display="block";
+  }catch(e){msg(e.message)}
+  b.disabled=false;b.textContent="Search";
+};
+$("u").addEventListener("keydown",e=>{if(e.key==="Enter")$("search").click()});
+$("getit").onclick=async()=>{
+  msg("");if(!needOk())return;
+  const b=$("getit");b.disabled=true;b.textContent="Preparing…";
+  try{
+    const d=await send("/api/open/download",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url:$("u").value.trim(),audio:$("aud").checked,confirm:true})});
+    location.href="/api/file/"+d.job;
+  }catch(e){msg(e.message)}
+  b.disabled=false;b.textContent="Download";
+};
+show();
+</script>
+</body>
+</html>
